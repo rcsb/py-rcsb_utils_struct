@@ -6,6 +6,9 @@
 #  16-Nov-2021 dwp Append additional ecod annotations for given entryId and chainId instead of overwriting
 #  18-Apr-2023 aae Get version from data list directly rather than opening file twice
 #  18-Mar-2026 dwp Re-work provider to handle new data format and improve robustness
+#  18-Dec-2026  bv Assign one ID per distinct hierarchy group, independent of the order of rows in the domain
+#                  file; key T and F groups by their full parent path, so groups with the same names under
+#                  different parents are no longer merged under one parent
 #
 ##
 """
@@ -236,7 +239,7 @@ class EcodClassificationProvider(StashableBase):
         assignD = {}
         pD = {}
         ntD = {}
-        hD = {}
+        hD = {"A": {}, "X": {}, "H": {}, "T": {}, "F": {}}  # {level: {group: id}}
         pIdD = {}
         nmD = {}
         #
@@ -285,20 +288,15 @@ class EcodClassificationProvider(StashableBase):
             aGroup = aGroupOrg
             xGroup = xGroupOrg + "|" + aGroupOrg
             hGroup = hGroupOrg + "|" + xGroupOrg + "|" + aGroupOrg
-            tGroup = tGroupOrg + "|" + hGroupOrg + "|" + xGroupOrg
-            fGroup = fGroupOrg + "|" + tGroupOrg
+            tGroup = tGroupOrg + "|" + hGroupOrg + "|" + xGroupOrg + "|" + aGroupOrg
+            fGroup = fGroupOrg + "|" + tGroupOrg + "|" + hGroupOrg + "|" + xGroupOrg + "|" + aGroupOrg
             #
-            hD.setdefault("A", set()).add(aGroup)
-            hD.setdefault("X", set()).add(xGroup)
-            hD.setdefault("H", set()).add(hGroup)
-            hD.setdefault("T", set()).add(tGroup)
-            hD.setdefault("F", set()).add(fGroup)
-            #
-            aId = 100000 + len(hD["A"])
-            xId = 200000 + len(hD["X"])
-            hId = 300000 + len(hD["H"])
-            tId = 400000 + len(hD["T"])
-            fId = 500000 + len(hD["F"])
+            # One ID per distinct group, whatever the order of rows in the file: a group seen before gets its own ID back
+            aId = hD["A"].setdefault(aGroup, 100000 + len(hD["A"]) + 1)
+            xId = hD["X"].setdefault(xGroup, 200000 + len(hD["X"]) + 1)
+            hId = hD["H"].setdefault(hGroup, 300000 + len(hD["H"]) + 1)
+            tId = hD["T"].setdefault(tGroup, 400000 + len(hD["T"]) + 1)
+            fId = hD["F"].setdefault(fGroup, 500000 + len(hD["F"]) + 1)
             #
             #
             if xGroup in pD and pD[xGroup] != aGroup:

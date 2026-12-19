@@ -47,3 +47,5 @@
  26-Oct-2026    V0.54 Handle short or extended PDB IDs in CATH, SCOPe, SCOP2 and entry info assignment keys and lookups;
                      key SCOP2 assignments by lower case entry ID; add per-provider tests that fail once the CATH,
                      SCOPe, ECOD, SCOP2 or SCOP2B source data use extended PDB IDs
+ 18-Dec-2026    V0.55 ECOD: assign one ID per distinct hierarchy group, independent of the order of rows in the domain
+                     file; key T and F groups by their full parent path; add a row-order test and a 4HHB check
